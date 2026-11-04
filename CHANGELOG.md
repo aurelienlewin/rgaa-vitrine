@@ -7,6 +7,8 @@ Changelog entries are written in English; referenced UI labels remain in French 
 
 ## [Unreleased]
 
+## [2026-11-04 / v0.8.1]
+
 ### Added
 - Optional Google Search Console and Bing Webmaster ownership meta tags, injected at build time from `VITE_GOOGLE_SITE_VERIFICATION` and `VITE_BING_SITE_VERIFICATION`.
 - `X-Robots-Tag: noindex` header on `/api/*` and `/ai-context.json`.
