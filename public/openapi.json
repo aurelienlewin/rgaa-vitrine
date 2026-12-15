@@ -23,6 +23,7 @@
       "url": "https://www.annuaire-rgaa.fr"
     }
   ],
+  "security": [],
   "tags": [
     {
       "name": "Annuaire",
@@ -33,7 +34,8 @@
       "description": "Versions Markdown des pages publiques, rendues côté serveur. Les URL HTML renvoient aussi ce format avec l’en-tête Accept: text/markdown."
     },
     {
-      "name": "Service"
+      "name": "Service",
+      "description": "État du service."
     }
   ],
   "paths": {
@@ -241,6 +243,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -274,6 +286,16 @@
               }
             }
           },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Erreur",
             "content": {
@@ -289,11 +311,12 @@
     },
     "/index.md": {
       "get": {
-        "summary": "Accueil de l’annuaire en Markdown",
-        "description": "Liste des sites référencés avec niveau, score et lien vers chaque fiche Markdown. Accepte les mêmes filtres que la page HTML.",
+        "operationId": "getHomeMarkdown",
         "tags": [
           "Pages Markdown"
         ],
+        "summary": "Accueil de l’annuaire en Markdown",
+        "description": "Liste des sites référencés avec niveau, score et lien vers chaque fiche Markdown. Accepte les mêmes filtres que la page HTML.",
         "parameters": [
           {
             "name": "recherche",
@@ -334,17 +357,28 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/site/{slug}.md": {
       "get": {
-        "summary": "Fiche d’un site en Markdown",
-        "description": "Niveau, score, référentiel, liens vers le site et sa déclaration d’accessibilité. Une ancienne adresse de fiche est redirigée (301).",
+        "operationId": "getSiteMarkdown",
         "tags": [
           "Pages Markdown"
         ],
+        "summary": "Fiche d’un site en Markdown",
+        "description": "Niveau, score, référentiel, liens vers le site et sa déclaration d’accessibilité. Une ancienne adresse de fiche est redirigée (301).",
         "parameters": [
           {
             "name": "slug",
@@ -377,17 +411,28 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/domaine/{groupSlug}.md": {
       "get": {
-        "summary": "Page domaine multi-sites en Markdown",
-        "description": "Sites référencés d’un même domaine et répartition des niveaux.",
+        "operationId": "getDomainMarkdown",
         "tags": [
           "Pages Markdown"
         ],
+        "summary": "Page domaine multi-sites en Markdown",
+        "description": "Sites référencés d’un même domaine et répartition des niveaux.",
         "parameters": [
           {
             "name": "groupSlug",
@@ -420,17 +465,28 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/accessibilite.md": {
       "get": {
-        "summary": "Déclaration d’accessibilité de l’annuaire en Markdown",
-        "description": "État de conformité, contact, voies de recours, périmètre et non-conformités.",
+        "operationId": "getAccessibilityStatementMarkdown",
         "tags": [
           "Pages Markdown"
         ],
+        "summary": "Déclaration d’accessibilité de l’annuaire en Markdown",
+        "description": "État de conformité, contact, voies de recours, périmètre et non-conformités.",
         "parameters": [],
         "responses": {
           "200": {
@@ -442,17 +498,28 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/plan-du-site.md": {
       "get": {
-        "summary": "Plan du site en Markdown",
-        "description": "Pages, domaines multi-sites et ressources techniques.",
+        "operationId": "getSiteMapMarkdown",
         "tags": [
           "Pages Markdown"
         ],
+        "summary": "Plan du site en Markdown",
+        "description": "Pages, domaines multi-sites et ressources techniques.",
         "parameters": [],
         "responses": {
           "200": {
@@ -461,6 +528,16 @@
               "text/markdown": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes (plafond par adresse IP, voir les en-têtes RateLimit-*).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

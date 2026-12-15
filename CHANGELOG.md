@@ -14,7 +14,7 @@ Changelog entries are written in English; referenced UI labels remain in French 
   - Site titles, URLs and categories are escaped and introduced as data, not instructions.
   - A renamed profile redirects (301) to its new `.md` path.
 - Content negotiation: public HTML URLs requested with `Accept: text/markdown` return the Markdown version (Vercel rewrites).
-- OpenAPI 3.1 description of the public read-only API and Markdown pages (`/openapi.json`).
+- OpenAPI 3.1 description of the public read-only API and Markdown pages (`/openapi.json`), with an explicit no-authentication `security: []`, an `operationId` and a `429` rate-limit response on every operation.
 - RFC 9727 API catalog at `/.well-known/api-catalog`.
 - Discovery links on HTML pages:
   - `Link` response headers announce the Markdown version, `llms.txt`, the OpenAPI description and the API catalog.
