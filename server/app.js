@@ -22,6 +22,16 @@ import {
 } from './githubNotifier.js'
 import { buildSitemapXml, resolvePublicAppUrl } from './sitemap.js'
 import { buildAiContextPayload } from './aiContext.js'
+import {
+  buildAccessibilityMarkdown,
+  buildDomainGroupMarkdown,
+  buildHomeMarkdown,
+  buildSiteMapMarkdown,
+  buildSiteProfileMarkdown,
+  resolveMarkdownPage,
+  toCanonicalHtmlPath,
+  toMarkdownPath,
+} from './agentMarkdown.js'
 import { accessibilityAuditSummary } from '../shared/accessibilityStatement.js'
 import {
   buildDomainGroups,
@@ -2420,6 +2430,185 @@ app.get(['/ai-context.json', '/api/ai-context'], async (_request, response) => {
   response.setHeader('content-type', 'application/json; charset=utf-8')
   response.setHeader('cache-control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600')
   response.status(200).json(payload)
+})
+
+const AGENT_DISCOVERY_LINKS = [
+  '</llms.txt>; rel="describedby"; type="text/plain"',
+  '</openapi.json>; rel="service-desc"; type="application/openapi+json"',
+  '</.well-known/api-catalog>; rel="api-catalog"',
+]
+
+async function readVisiblePublishedEntries() {
+  const [entries, blockedUrls] = await Promise.all([
+    showcaseStorage.list({ limit: MAX_SHOWCASE_ENTRY_LIMIT }),
+    showcaseStorage.listSiteBlocklist(),
+  ])
+  const blockedSet = new Set(blockedUrls)
+  return entries
+    .filter((entry) => !blockedSet.has(entry.normalizedUrl))
+    .map((entry) => withShowcasePublicMetadata(entry))
+}
+
+function sendMarkdown(response, { baseUrl, htmlPath, markdown, lastModified = null }) {
+  response.setHeader('content-type', 'text/markdown; charset=utf-8')
+  response.setHeader('vary', 'Accept')
+  // The HTML page stays the indexable original: the Markdown rendition points to it and is not indexed.
+  response.setHeader('x-robots-tag', 'noindex, follow')
+  response.setHeader(
+    'link',
+    [`<${new URL(htmlPath, `${baseUrl}/`).toString()}>; rel="canonical"`, ...AGENT_DISCOVERY_LINKS].join(', '),
+  )
+  response.setHeader('cache-control', 'public, max-age=120, s-maxage=300, stale-while-revalidate=600')
+  const lastModifiedTimestamp = lastModified ? Date.parse(lastModified) : Number.NaN
+  if (!Number.isNaN(lastModifiedTimestamp)) {
+    response.setHeader('last-modified', new Date(lastModifiedTimestamp).toUTCString())
+  }
+  response.status(200).send(markdown)
+}
+
+function sendMarkdownNotFound(response, message) {
+  response.setHeader('content-type', 'text/markdown; charset=utf-8')
+  response.setHeader('x-robots-tag', 'noindex')
+  response.setHeader('cache-control', 'public, max-age=60, s-maxage=60')
+  response.status(404).send(`# Page introuvable\n\n${message}\n\n[Retour à l’annuaire](/index.md)\n`)
+}
+
+// Markdown renditions of the public pages: `/index.md`, `/plan-du-site.md`, `/accessibilite.md`,
+// `/site/{slug}.md`, `/domaine/{groupSlug}.md`. On Vercel they arrive as `/api/markdown/{path}`,
+// including HTML URLs requested with `Accept: text/markdown` (see vercel.json).
+app.get([/^\/api\/markdown\/(.+)$/, /^\/(.+)\.md$/], async (request, response) => {
+  const page = resolveMarkdownPage(request.params[0])
+  if (!page) {
+    sendMarkdownNotFound(response, 'Aucune version Markdown n’existe pour cette adresse.')
+    return
+  }
+
+  const baseUrl = resolvePublicAppUrl()
+  const htmlPath = toCanonicalHtmlPath(page)
+
+  try {
+    if (page.kind === 'accessibility') {
+      sendMarkdown(response, {
+        baseUrl,
+        htmlPath,
+        markdown: buildAccessibilityMarkdown({ baseUrl }),
+        lastModified: accessibilityAuditSummary.auditDateIso,
+      })
+      return
+    }
+
+    const visibleEntries = await readVisiblePublishedEntries()
+    const { groups, entries } = attachDomainContextToPublishedEntries(visibleEntries)
+    const multiSiteGroups = groups.groups.filter((group) => group.siteCount > 1)
+
+    if (page.kind === 'sitemap') {
+      sendMarkdown(response, {
+        baseUrl,
+        htmlPath,
+        markdown: buildSiteMapMarkdown({ baseUrl, domainGroups: multiSiteGroups }),
+        lastModified: readMostRecentUpdatedAt(entries),
+      })
+      return
+    }
+
+    if (page.kind === 'home') {
+      const readQueryText = (value, maxLength) =>
+        typeof value === 'string' ? value.slice(0, maxLength).trim() : ''
+      const search = readQueryText(firstQueryValue(request.query.recherche), 120)
+      const statusQuery = readQueryText(firstQueryValue(request.query.statut), 10)
+      const status = ['full', 'partial', 'none'].includes(statusQuery) ? statusQuery : ''
+      const category = readQueryText(firstQueryValue(request.query.categorie), 60)
+      const filtered = search || status || category
+        ? new Set(
+            (
+              await showcaseStorage.list({
+                search: search || undefined,
+                status: status || undefined,
+                category: category || undefined,
+                limit: MAX_SHOWCASE_ENTRY_LIMIT,
+              })
+            ).map((entry) => entry.normalizedUrl),
+          )
+        : null
+      const listed = filtered ? entries.filter((entry) => filtered.has(entry.normalizedUrl)) : entries
+      sendMarkdown(response, {
+        baseUrl,
+        htmlPath,
+        markdown: buildHomeMarkdown({
+          baseUrl,
+          entries: listed,
+          total: listed.length,
+          filters: { search, status, category },
+        }),
+        lastModified: readMostRecentUpdatedAt(entries),
+      })
+      return
+    }
+
+    if (page.kind === 'domain') {
+      const group = multiSiteGroups.find((candidate) => candidate.groupSlug === page.slug)
+      if (!group) {
+        sendMarkdownNotFound(response, 'Aucun domaine multi-sites ne correspond à cette adresse.')
+        return
+      }
+      sendMarkdown(response, {
+        baseUrl,
+        htmlPath,
+        markdown: buildDomainGroupMarkdown({ baseUrl, group }),
+        lastModified: readMostRecentUpdatedAt(group.children),
+      })
+      return
+    }
+
+    const entry = entries.find((candidate) => candidate.slug === page.slug)
+    if (!entry) {
+      const redirectedUrl = await showcaseStorage.resolveSlugRedirect(page.slug)
+      const redirected = redirectedUrl ? entries.find((candidate) => candidate.normalizedUrl === redirectedUrl) : null
+      if (redirected?.profilePath) {
+        response.redirect(301, toMarkdownPath(redirected.profilePath))
+        return
+      }
+      sendMarkdownNotFound(response, 'La fiche demandée n’a pas été trouvée dans l’annuaire RGAA.')
+      return
+    }
+
+    sendMarkdown(response, {
+      baseUrl,
+      htmlPath: entry.profilePath,
+      markdown: buildSiteProfileMarkdown({ baseUrl, entry }),
+      lastModified: readMostRecentUpdatedAt([entry]),
+    })
+  } catch (error) {
+    if (error instanceof ShowcaseStorageError) {
+      sendJsonError(response, error.statusCode, error.message)
+      return
+    }
+
+    console.error('Unexpected error while rendering Markdown page', error)
+    sendJsonError(response, 500, 'Erreur lors de la génération de la version Markdown.')
+  }
+})
+
+// RFC 9727 API catalog: points agents to the OpenAPI description and documentation of the public API.
+app.get(['/.well-known/api-catalog', '/api/api-catalog'], (_request, response) => {
+  const baseUrl = resolvePublicAppUrl()
+  response.setHeader(
+    'content-type',
+    'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"; charset=utf-8',
+  )
+  response.setHeader('cache-control', 'public, max-age=3600, s-maxage=86400')
+  response.status(200).send(
+    JSON.stringify({
+      linkset: [
+        {
+          anchor: `${baseUrl}/api`,
+          'service-desc': [{ href: `${baseUrl}/openapi.json`, type: 'application/openapi+json' }],
+          'service-doc': [{ href: `${baseUrl}/llms-full.txt`, type: 'text/plain' }],
+          status: [{ href: `${baseUrl}/api/health`, type: 'application/json' }],
+        },
+      ],
+    }),
+  )
 })
 
 app.get('/api/maintenance', async (_request, response) => {

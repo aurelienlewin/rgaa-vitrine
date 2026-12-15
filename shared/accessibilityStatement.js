@@ -22,6 +22,21 @@ export const accessibilityAuditSummary = {
   rgaaBaseline: '4.1',
 }
 
+// Contact and recourse, also shown on /accessibilite. RGAA 5 asks statements to put contact means first.
+export const accessibilityContact = {
+  name: 'Aurélien Lewin',
+  email: 'aurelienlewin@proton.me',
+  profileUrl: 'https://github.com/aurelienlewin',
+}
+
+export const accessibilityRecourse = {
+  intro:
+    'Si vous constatez un défaut d’accessibilité bloquant et que vous n’obtenez pas de réponse satisfaisante après contact, vous pouvez saisir le Défenseur des droits.',
+  formUrl: 'https://formulaire.defenseurdesdroits.fr/',
+  postalAddress: 'Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07',
+  phone: '01 53 73 29 00',
+}
+
 // Non-conformities still open after the latest audit (empty when every applicable criterion is met).
 export const accessibilityNonConformities = []
 
@@ -42,15 +57,15 @@ export const accessibilityResolvedNonConformities = [
 
 export const accessibilityImplementationTechnologies = [
   'HTML5',
-  'CSS (Tailwind CSS 4.3.3)',
+  'CSS (Tailwind CSS 4.3.5)',
   'JavaScript',
-  'TypeScript 5.9.3',
-  'React 19.3.0',
-  'Vite 8.3.4',
-  'Node.js 26.9.0',
+  'TypeScript 6.0.3',
+  'React 19.3.1',
+  'Vite 8.4.3',
+  'Node.js 26.12.1',
   'npm 11.6.2 (gestionnaire de paquets)',
   'Express 5.3.0',
-  'Upstash Redis 1.39.0 (si configuré)',
+  'Upstash Redis 1.41.1 (si configuré)',
 ]
 
 export const accessibilityAuditEnvironment = [

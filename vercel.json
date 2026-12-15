@@ -61,6 +61,69 @@
       "destination": "/api?__rgaa_path=/api/ai-context"
     },
     {
+      "source": "/.well-known/api-catalog",
+      "destination": "/api?__rgaa_path=/api/api-catalog"
+    },
+    {
+      "source": "/(.*)\\.md",
+      "destination": "/api?__rgaa_path=/api/markdown/$1"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/api?__rgaa_path=/api/markdown/index"
+    },
+    {
+      "source": "/plan-du-site",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/api?__rgaa_path=/api/markdown/plan-du-site"
+    },
+    {
+      "source": "/accessibilite",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/api?__rgaa_path=/api/markdown/accessibilite"
+    },
+    {
+      "source": "/site/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/api?__rgaa_path=/api/markdown/site/:slug"
+    },
+    {
+      "source": "/domaine/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "destination": "/api?__rgaa_path=/api/markdown/domaine/:slug"
+    },
+    {
       "source": "/(.*\\..*)",
       "destination": "/$1"
     },
@@ -94,6 +157,93 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </.well-known/api-catalog>; rel=\"api-catalog\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/plan-du-site",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</plan-du-site.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </.well-known/api-catalog>; rel=\"api-catalog\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/accessibilite",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</accessibilite.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </.well-known/api-catalog>; rel=\"api-catalog\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/site/:slug",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</site/:slug.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </.well-known/api-catalog>; rel=\"api-catalog\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/domaine/:slug",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "</domaine/:slug.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </.well-known/api-catalog>; rel=\"api-catalog\""
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.md",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/openapi.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/openapi+json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
         }
       ]
     }

@@ -38,7 +38,8 @@ Core characteristics:
 - explicit moderation queue for non-auto-publishable submissions
 - dedicated public profile route per listed site: `/site/{slug}`
 - dedicated public domain route for multi-site domains: `/domaine/{groupSlug}`
-- public discovery assets for search engines and AI crawlers: `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/ai-context.json`
+- public discovery assets for search engines and AI crawlers: `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/ai-context.json`, `/openapi.json`, `/.well-known/api-catalog`
+- server-rendered Markdown version of every public page for agents that do not execute JavaScript (`/index.md`, `/site/{slug}.md`…)
 - protected moderation workflows for published entries, site blocklists, vote blocklists, archive import/export, and operator-triggered maintenance mode
 
 ## Product Surface
@@ -59,6 +60,9 @@ Core characteristics:
 - `/api/maintenance`: public maintenance-state payload
 - `/sitemap.xml`: generated XML sitemap
 - `/ai-context.json`: generated AI/discovery context payload
+- `/index.md`, `/plan-du-site.md`, `/accessibilite.md`, `/site/{slug}.md`, `/domaine/{groupSlug}.md`: generated Markdown versions of the public pages; the home version accepts the `recherche`, `statut` and `categorie` filters
+- `/.well-known/api-catalog`: generated RFC 9727 API catalog (`application/linkset+json`) pointing to the OpenAPI description, documentation and health endpoint
+- `/openapi.json`: static OpenAPI 3.1 description of the public read-only API and Markdown pages
 - `/robots.txt`, `/llms.txt`, `/llms-full.txt`: static versioned discovery files
 
 ### Protected moderation routes
@@ -178,21 +182,30 @@ Discovery strategy:
 - `X-Robots-Tag: noindex` on `/api/*` and `/ai-context.json` so machine endpoints never compete with HTML pages in search results
 - optional Search Console and Bing Webmaster ownership meta tags, injected at build time from `VITE_GOOGLE_SITE_VERIFICATION` and `VITE_BING_SITE_VERIFICATION`
 - `BreadcrumbList` JSON-LD on profile, domain-group, site map and accessibility pages
-- static `robots.txt`, `llms.txt`, and `llms-full.txt`
-- generated `ai-context.json` with site, route, dataset, and accessibility snapshot metadata
+- static `robots.txt` with a `Content-Signal: search=yes, ai-input=yes` line (no training preference expressed)
+- `llms.txt` in the llmstxt.org format (title, summary, link sections) and a detailed `llms-full.txt`
+- generated `ai-context.json` with site, route, dataset, Markdown, OpenAPI and accessibility snapshot metadata
+
+Agent-oriented delivery:
+
+- public pages are rendered in the browser, so each one also has a server-rendered Markdown version: append `.md` to the URL (`/index.md` for the homepage), or request the HTML URL with `Accept: text/markdown` (content negotiation through Vercel rewrites)
+- Markdown responses start with YAML front matter (`title`, `canonical`, `language`, `updated`), carry `Link: <html URL>; rel="canonical"`, `Vary: Accept` and `X-Robots-Tag: noindex, follow`, so the HTML page stays the only indexed version
+- HTML pages announce their Markdown version with a `Link` response header and a `<link rel="alternate" type="text/markdown">` element kept in sync per route, alongside `rel="service-desc"` (`/openapi.json`) and `rel="api-catalog"`
+- values coming from listed sites (title, URL, category) are flattened to one line, length-limited and escaped in Markdown, and introduced as data rather than instructions
+- the Markdown accessibility statement lists contact and recourse first, from the same shared source as `/accessibilite`
 - internal linking between homepage, site map, profiles, related profiles, and domain groups
 - non-indexable moderation surface
 
 Discovery asset lifecycle:
 
-- generated: `/sitemap.xml`, `/ai-context.json`
-- static versioned files from `public/`: `/robots.txt`, `/llms.txt`, `/llms-full.txt`
+- generated: `/sitemap.xml`, `/ai-context.json`, Markdown pages (`server/agentMarkdown.js`), `/.well-known/api-catalog`
+- static versioned files from `public/`: `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/openapi.json`
 
 ## Tech Stack
 
 - Vite 8
 - React 19
-- TypeScript 5
+- TypeScript 6
 - Tailwind CSS 4
 - Express 5
 - Upstash Redis, optional but recommended for persistence
@@ -380,6 +393,10 @@ Clearing notifier issues:
 - `POST /api/showcase/upvote`: add or remove one vote owned by the requesting browser identity (`action: upvote | remove`)
 - `GET /api/health`: service status and storage mode
 - `GET /api/maintenance`: public maintenance state
+- `GET /api/markdown/{page}`: Markdown version of a public page (`index`, `plan-du-site`, `accessibilite`, `site/{slug}`, `domaine/{groupSlug}`), also reachable as `/{page}.md`; unknown pages return a Markdown `404`, a renamed profile redirects (`301`) to its new `.md` path
+- `GET /api/api-catalog`: RFC 9727 API catalog, also reachable as `/.well-known/api-catalog`
+
+The read-only public API is described in `/openapi.json` (OpenAPI 3.1).
 
 ### Protected moderation APIs
 
@@ -488,7 +505,8 @@ The repository is designed for Vercel deployment with a single-function API entr
 Important deployment characteristics:
 
 - `api/index.js` and `api/[...slug].js` funnel requests into the Express app
-- rewrites keep `/api/*`, `/sitemap.xml`, and `/ai-context.json` on the server path
+- rewrites keep `/api/*`, `/sitemap.xml`, `/ai-context.json`, `/*.md` and `/.well-known/api-catalog` on the server path
+- HTML routes requested with `Accept: text/markdown` are rewritten to their Markdown version; the homepage `/` may still be served from the static `index.html`, so `/index.md` is the reliable homepage address
 - SPA routes resolve to `index.html` on refresh/direct access
 - API functions run with `maxDuration: 30` seconds, above the 14 s analysis budget plus moderation checks and notifications
 - host-level redirects should avoid cyclic apex/`www` rules

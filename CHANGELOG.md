@@ -7,7 +7,28 @@ Changelog entries are written in English; referenced UI labels remain in French 
 
 ## [Unreleased]
 
+### Added
+- Server-rendered Markdown versions of the public pages for agents that do not execute JavaScript: `/index.md`, `/plan-du-site.md`, `/accessibilite.md`, `/site/{slug}.md`, `/domaine/{groupSlug}.md` (`server/agentMarkdown.js`).
+  - The home version accepts the `recherche`, `statut` and `categorie` filters.
+  - Responses carry YAML front matter, `Link: rel="canonical"` to the HTML page, `Vary: Accept` and `X-Robots-Tag: noindex, follow`.
+  - Site titles, URLs and categories are escaped and introduced as data, not instructions.
+  - A renamed profile redirects (301) to its new `.md` path.
+- Content negotiation: public HTML URLs requested with `Accept: text/markdown` return the Markdown version (Vercel rewrites).
+- OpenAPI 3.1 description of the public read-only API and Markdown pages (`/openapi.json`).
+- RFC 9727 API catalog at `/.well-known/api-catalog`.
+- Discovery links on HTML pages:
+  - `Link` response headers announce the Markdown version, `llms.txt`, the OpenAPI description and the API catalog.
+  - A `<link rel="alternate" type="text/markdown">` element is kept in sync per route by `applySeo`.
+  - `rel="service-desc"` and `rel="api-catalog"` links are added to the head.
+  - The `noscript` fallback links to `/index.md`.
+- `robots.txt` declares `Content-Signal: search=yes, ai-input=yes`; no training preference is expressed.
+- Playwright regression test: every public route announces its Markdown version.
+
 ### Changed
+- `llms.txt` follows the llmstxt.org format (summary blockquote, link sections, `Optional`). `llms-full.txt` documents the Markdown versions, content negotiation, compliance-level rules and untrusted site data.
+- `ai-context.json` discovery lists the OpenAPI description, the API catalog and the Markdown page patterns.
+- Accessibility statement contact and recourse details move to `shared/accessibilityStatement.js`; the Markdown statement lists them right after the compliance summary.
+- Implementation technologies in the accessibility statement match the deployed stack (TypeScript 6.0.3, Vite 8.4.3, React 19.3.1, Node.js 26.12.1 and others).
 - Homepage « Point d’attention : cap RGAA 5 » callout reflects the DINUM article « Ce qui change avec le RGAA 5 » (3 November 2026). It covers the December 2026 release and the 2027 decree, the 18-month validity of earlier statements, the 40 new criteria (WCAG 2.2, EN 301 549 v4.1.1), and the 3 référentiels (web, mobile, bureautique). It also covers the blocking non-conformity rule, the end of the average compliance rate, the statement téléservice and Arcom control.
 - Official RGAA resources link to the November 2026 article, the March 2026 DINUM article and numerique.gouv.fr news, and the RGAA 4.1.2 reference site.
 - RGAA skill reference (`skill/rgaa-official-recommendations`) consolidated with the RGAA 5 rules as of 2026-12-15.
@@ -15,6 +36,9 @@ Changelog entries are written in English; referenced UI labels remain in French 
 - In-range dependency refresh: Vite 8.4, Playwright 1.66, `@vitejs/plugin-react` 6.3, `typescript-eslint` 8.76, `tldts` 7.6, Tailwind CSS 4.3.5, `@upstash/redis` 1.41.1, `express-rate-limit` 8.7.6, `concurrently` 10.1 and others.
 
 ### Fixed
+- `index.html` declared `rgaa:compliance-status` as `partial` while the statement is « Totalement conforme »; it is `full`.
+- `/accessibilite` JSON-LD abstract no longer describes a partial status with known non-conformities.
+- `ai-context.json` default repository URL points to `aurelienlewin/rgaa-vitrine`.
 - Compliance status inferred from a score alone no longer labels a score below 50 % `Partiellement conforme`. RGAA 4.1.2 and RGAA 5 reserve that mention for at least 50 %, so the status resolves to `Non conforme`. A declared `Partiellement conforme` with a score below 50 is downgraded and flagged for manual moderation.
 
 ### Accessibility

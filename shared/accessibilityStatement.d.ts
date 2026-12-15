@@ -51,3 +51,16 @@ export declare function buildAccessibilityStatementSnapshot(baseUrl: string): {
   remediationStatus: string
   rgaaBaseline: string
 }
+
+export declare const accessibilityContact: {
+  name: string
+  email: string
+  profileUrl: string
+}
+
+export declare const accessibilityRecourse: {
+  intro: string
+  formUrl: string
+  postalAddress: string
+  phone: string
+}

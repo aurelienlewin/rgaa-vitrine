@@ -1,6 +1,6 @@
 import { buildAccessibilityStatementSnapshot } from '../shared/accessibilityStatement.js'
 
-const DEFAULT_REPOSITORY_URL = 'https://github.com/aurelienlewin/rgaa-pride-vitrine'
+const DEFAULT_REPOSITORY_URL = 'https://github.com/aurelienlewin/rgaa-vitrine'
 const DEFAULT_LICENSE_URL = 'https://opensource.org/license/mit/'
 
 function toIsoDate(value) {
@@ -129,6 +129,17 @@ export function buildAiContextPayload({ baseUrl, entries, domainGroups = [] }) {
       llms: `${baseUrl}/llms.txt`,
       llmsFull: `${baseUrl}/llms-full.txt`,
       siteMapPage: `${baseUrl}/plan-du-site`,
+      openApi: `${baseUrl}/openapi.json`,
+      apiCatalog: `${baseUrl}/.well-known/api-catalog`,
+      markdown: {
+        description:
+          'Version Markdown rendue côté serveur de chaque page publique : ajouter .md à l’URL, ou demander l’URL HTML avec Accept: text/markdown.',
+        home: `${baseUrl}/index.md`,
+        siteMapPage: `${baseUrl}/plan-du-site.md`,
+        accessibilityStatement: `${baseUrl}/accessibilite.md`,
+        siteProfilePattern: `${baseUrl}/site/{slug}.md`,
+        domainGroupPattern: `${baseUrl}/domaine/{groupSlug}.md`,
+      },
     },
     publicPages: [
       {
@@ -160,12 +171,14 @@ export function buildAiContextPayload({ baseUrl, entries, domainGroups = [] }) {
     ],
     siteProfiles: {
       pagePattern: `${baseUrl}/site/{slug}`,
+      markdownPattern: `${baseUrl}/site/{slug}.md`,
       apiPattern: `${baseUrl}/api/showcase?slug={slug}`,
       totalIndexedProfiles: entries.length,
       sampleUrls: sampleProfileUrls,
     },
     domainGroups: {
       pagePattern: `${baseUrl}/domaine/{groupSlug}`,
+      markdownPattern: `${baseUrl}/domaine/{groupSlug}.md`,
       apiPattern: `${baseUrl}/api/domain-groups?slug={groupSlug}`,
       totalIndexedGroups: domainGroups.length,
       sampleUrls: domainGroups

@@ -21,6 +21,8 @@ const DEFAULT_OG_IMAGE_MIME_TYPE = 'image/png'
 const DEFAULT_OG_IMAGE_WIDTH = '1200'
 const DEFAULT_OG_IMAGE_HEIGHT = '630'
 const STRUCTURED_DATA_SCRIPT_ID = 'app-jsonld'
+const MARKDOWN_ALTERNATE_LINK_ID = 'app-markdown-alternate'
+const MARKDOWN_PAGE_PATTERN = /^\/(?:plan-du-site|accessibilite|site\/[a-z0-9-]{4,120}|domaine\/[a-z0-9-]{1,120})$/
 const DEFAULT_ROBOTS = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 
 function resolvePublicSiteUrl() {
@@ -95,6 +97,33 @@ function upsertAlternateLink(languageTag: string) {
   return element
 }
 
+// Public pages have a server-rendered Markdown version (`/index.md`, `/site/{slug}.md`…) for agents.
+function resolveMarkdownPath(path: string, robots: string) {
+  if (robots.includes('noindex')) {
+    return null
+  }
+  if (path === '/') {
+    return '/index.md'
+  }
+  return MARKDOWN_PAGE_PATTERN.test(path) ? `${path}.md` : null
+}
+
+function syncMarkdownAlternateLink(markdownPath: string | null) {
+  let element = document.getElementById(MARKDOWN_ALTERNATE_LINK_ID) as HTMLLinkElement | null
+  if (!markdownPath) {
+    element?.remove()
+    return
+  }
+  if (!element) {
+    element = document.createElement('link')
+    element.id = MARKDOWN_ALTERNATE_LINK_ID
+    element.setAttribute('rel', 'alternate')
+    element.setAttribute('type', 'text/markdown')
+    document.head.append(element)
+  }
+  element.setAttribute('href', createAbsoluteUrl(markdownPath))
+}
+
 function upsertStructuredDataScript() {
   let script = document.getElementById(STRUCTURED_DATA_SCRIPT_ID) as HTMLScriptElement | null
   if (!script) {
@@ -132,6 +161,7 @@ export function applySeo(config: SeoConfig) {
   upsertCanonicalLink().setAttribute('href', canonicalUrl)
   upsertAlternateLink(locale).setAttribute('href', canonicalUrl)
   upsertAlternateLink('x-default').setAttribute('href', canonicalUrl)
+  syncMarkdownAlternateLink(resolveMarkdownPath(normalizePath(config.path), robots))
 
   upsertMetaByProperty('og:locale').setAttribute('content', ogLocale)
   upsertMetaByProperty('og:type').setAttribute('content', ogType)

@@ -98,3 +98,23 @@ test('RGAA 12.8 : le focus reste sur le bouton de vote pendant l’envoi', async
   await expect(page.getByRole('alert').filter({ hasText: 'Impossible d’enregistrer le vote' })).toHaveCount(1)
   await expect(voteButton).toBeFocused()
 })
+
+test('découverte agents : chaque page publique annonce sa version Markdown', async ({ page }) => {
+  await mockPublicApis(page)
+  const expectations: Array<[string, string]> = [
+    ['/', '/index.md'],
+    ['/plan-du-site', '/plan-du-site.md'],
+    ['/accessibilite', '/accessibilite.md'],
+    ['/site/site-0-exemple-fr', '/site/site-0-exemple-fr.md'],
+  ]
+
+  for (const [route, markdownPath] of expectations) {
+    await page.goto(route)
+    await expect(page.locator('h1').first()).toBeVisible()
+    const markdownLink = page.locator('link[rel="alternate"][type="text/markdown"]')
+    await expect(markdownLink).toHaveCount(1)
+    await expect(markdownLink).toHaveAttribute('href', new RegExp(`${markdownPath.replace(/[.]/g, '\\.')}$`))
+  }
+
+  await expect(page.locator('link[rel="service-desc"]')).toHaveAttribute('href', '/openapi.json')
+})

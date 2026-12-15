@@ -290,6 +290,15 @@ export default defineConfig({
         target: 'http://127.0.0.1:8787',
         changeOrigin: false,
       },
+      // Markdown renditions of public pages and the RFC 9727 API catalog, served by the API.
+      '^/.+\\.md(?:\\?.*)?$': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: false,
+      },
+      '/.well-known/api-catalog': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: false,
+      },
     },
   },
 })

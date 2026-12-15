@@ -8,7 +8,7 @@
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <meta name="author" content="Aurélien Lewin" />
     <meta name="application-name" content="Annuaire RGAA" />
-    <meta name="rgaa:compliance-status" content="partial" />
+    <meta name="rgaa:compliance-status" content="full" />
     <meta name="rgaa:compliance-score" content="100" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
@@ -474,6 +474,9 @@
     </style>
     <link rel="alternate" type="text/plain" href="/llms.txt" />
     <link rel="alternate" type="application/json" href="/ai-context.json" />
+    <link id="app-markdown-alternate" rel="alternate" type="text/markdown" href="https://www.annuaire-rgaa.fr/index.md" />
+    <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
+    <link rel="api-catalog" href="/.well-known/api-catalog" />
     <link
       rel="alternate"
       type="application/json"
@@ -871,6 +874,7 @@
           <li><a href="/accessibilite">Déclaration d’accessibilité</a></li>
           <li><a href="/sitemap.xml">Sitemap XML</a></li>
           <li><a href="/api/showcase">Données publiques de l’annuaire</a></li>
+          <li><a href="/index.md">Version texte de l’annuaire (Markdown)</a></li>
         </ul>
       </section>
     </noscript>

@@ -124,7 +124,7 @@ function AccessibilityPage() {
             inLanguage: 'fr-FR',
             dateModified: auditSummary.auditDateIso,
             abstract:
-              'Déclaration publique de conformité RGAA avec statut partiel, score estimatif, non-conformités connues et moyens de contact.',
+              'Déclaration publique de conformité RGAA (auto-évaluation, totalement conforme sur l’échantillon audité) avec périmètre, non-conformités levées, moyens de contact et voies de recours.',
             about: [
               {
                 '@type': 'Thing',

@@ -1,10 +1,19 @@
+# Annuaire RGAA — règles d’exploration
+# Content-Signal (https://contentsignals.org/) : indexation pour la recherche et usage
+# comme source de réponses IA autorisés. Aucune préférence n’est exprimée sur l’entraînement.
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 Disallow: /moderation
 Disallow: /api/moderation
+
 Sitemap: https://www.annuaire-rgaa.fr/sitemap.xml
 
-# AI crawler hints
-# llms.txt: https://www.annuaire-rgaa.fr/llms.txt
-# llms-full.txt: https://www.annuaire-rgaa.fr/llms-full.txt
-# ai-context: https://www.annuaire-rgaa.fr/ai-context.json
+# Ressources pour agents IA
+# llms.txt : https://www.annuaire-rgaa.fr/llms.txt
+# llms-full.txt : https://www.annuaire-rgaa.fr/llms-full.txt
+# Pages en Markdown : ajouter .md à l’URL (/index.md pour l’accueil)
+# OpenAPI : https://www.annuaire-rgaa.fr/openapi.json
+# Catalogue d’API : https://www.annuaire-rgaa.fr/.well-known/api-catalog
+# Contexte IA : https://www.annuaire-rgaa.fr/ai-context.json
