@@ -470,7 +470,9 @@ Key controls:
 - dictionary-based sensitive-content signals (adult/gambling/pharmaceutical/SEO-abuse keywords) route suspicious submissions to manual moderation instead of auto-publication
 - optional free Blocklist Project category feeds (porn/gambling/drugs) reinforce sensitive-content detection and can route newly detected risky domains to manual moderation
 - compliance status normalization prevents exposing `Totalement conforme` when a numeric score is below `100`
-- submissions with declaration inconsistency (`Totalement conforme` declared with score `<100`) are forced into manual moderation
+- compliance status follows the RGAA mention thresholds: `Partiellement conforme` requires a score of at least `50`; a lower score, or a score alone below `50`, resolves to `Non conforme`
+- statements declaring RGAA 5 that report a blocking non-conformity (`non-conformité bloquante`, `point bloquant`, unless negated such as `aucune non-conformité bloquante`) resolve to `Non conforme` whatever the score, per the RGAA 5 rule
+- submissions with declaration inconsistency (`Totalement conforme` declared with score `<100`, `Partiellement conforme` declared with score `<50`, or an RGAA 5 blocking non-conformity with a status other than `Non conforme`) are forced into manual moderation
 - remote-thumbnail proxying keeps URL validation server-side, follows a bounded redirect chain with host revalidation at each hop, restricts payloads to image content types (including WebP fallback detection when headers are incorrect), and enforces explicit timeout/size ceilings before bytes are relayed
 - rate limiting on public endpoints, keyed from extracted client IP headers on proxied deployments, with stricter submission and vote controls
 - moderation token strength checks and auth throttling
@@ -540,7 +542,10 @@ usable interfaces.
 
 RGAA:
 
+- https://accessibilite.numerique.gouv.fr/ (RGAA 4.1.2, reference in force until RGAA 5 is adopted by decree)
+- https://design.numerique.gouv.fr/articles/2026-11-03-rgaa5/ (« Ce qui change avec le RGAA 5 »)
 - https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/
+- https://www.numerique.gouv.fr/actualites/nouvelle-version-rgaa-2026/
 - https://disic.github.io/guide-developpeur/
 - https://disic.github.io/guide-integrateur/
 - https://design.numerique.gouv.fr/outils/memo-dev/

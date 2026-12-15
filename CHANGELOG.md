@@ -7,6 +7,25 @@ Changelog entries are written in English; referenced UI labels remain in French 
 
 ## [Unreleased]
 
+### Changed
+- Homepage « Point d’attention : cap RGAA 5 » callout reflects the DINUM article « Ce qui change avec le RGAA 5 » (3 November 2026). It covers the December 2026 release and the 2027 decree, the 18-month validity of earlier statements, the 40 new criteria (WCAG 2.2, EN 301 549 v4.1.1), and the 3 référentiels (web, mobile, bureautique). It also covers the blocking non-conformity rule, the end of the average compliance rate, the statement téléservice and Arcom control.
+- Official RGAA resources link to the November 2026 article, the March 2026 DINUM article and numerique.gouv.fr news, and the RGAA 4.1.2 reference site.
+- RGAA skill reference (`skill/rgaa-official-recommendations`) consolidated with the RGAA 5 rules as of 2026-12-15.
+- Major dev and runtime upgrades: `helmet` 9, ESLint 10 (`@eslint/js` 10), TypeScript 6.0 (TypeScript 7 is not yet supported by `typescript-eslint`), `eslint-plugin-react-hooks` 7.1. Its new `react-hooks/refs` and `react-hooks/set-state-in-effect` errors are lowered to warnings until the affected components are refactored.
+- In-range dependency refresh: Vite 8.4, Playwright 1.66, `@vitejs/plugin-react` 6.3, `typescript-eslint` 8.76, `tldts` 7.6, Tailwind CSS 4.3.5, `@upstash/redis` 1.41.1, `express-rate-limit` 8.7.6, `concurrently` 10.1 and others.
+
+### Fixed
+- Compliance status inferred from a score alone no longer labels a score below 50 % `Partiellement conforme`. RGAA 4.1.2 and RGAA 5 reserve that mention for at least 50 %, so the status resolves to `Non conforme`. A declared `Partiellement conforme` with a score below 50 is downgraded and flagged for manual moderation.
+
+### Accessibility
+- RGAA 5 blocking non-conformity rule: a statement that declares RGAA 5 and reports a blocking non-conformity resolves to `Non conforme` whatever its rate. A conflicting declared status is flagged for manual moderation.
+
+### Security
+- `cross-spawn` forced to `^7.1.2` (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f, critical, Windows command/argument injection, dev tooling).
+- `css-what` forced to `^8.1.0` under `cheerio` (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, moderate, selector injection and stack exhaustion, runtime).
+- `minimatch` override raised to `^11.0.13` (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, high, dev tooling).
+- `npm audit` reports 0 vulnerabilities.
+
 ## [2026-11-04 / v0.8.1]
 
 ### Added

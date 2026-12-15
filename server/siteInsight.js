@@ -25,6 +25,12 @@ const COMPLIANCE_LABELS = {
 const DEFAULT_RGAA_BASELINE = '4.1'
 const COMPLIANCE_INCONSISTENT_FULL_REASON =
   'Incohérence détectée: la déclaration indique "Totalement conforme" avec un score inférieur à 100.'
+const COMPLIANCE_INCONSISTENT_PARTIAL_REASON =
+  'Incohérence détectée: la déclaration indique "Partiellement conforme" avec un score inférieur à 50 (seuil RGAA).'
+const COMPLIANCE_BLOCKING_NON_CONFORMITY_REASON =
+  'Non-conformité bloquante déclarée (RGAA 5): la mention est "Non conforme" quel que soit le taux.'
+// RGAA 4.1.2 and RGAA 5: "Partiellement conforme" requires at least 50 % of criteria met.
+const PARTIAL_COMPLIANCE_MIN_SCORE = 50
 
 const accessibilityKeywords = [
   'accessibilite',
@@ -806,7 +812,7 @@ function extractCompliance(text) {
   const explicitStatus = extractExplicitComplianceStatus(normalized)
   const complianceScore = extractComplianceScore(normalized)
   const complianceStatus = resolveComplianceStatus(explicitStatus, complianceScore, normalized)
-  const complianceConsistencyIssue = readComplianceConsistencyIssue(explicitStatus, complianceScore)
+  const complianceConsistencyIssue = readComplianceConsistencyIssue(explicitStatus, complianceScore, normalized)
 
   return { complianceStatus, complianceScore, complianceConsistencyIssue }
 }
@@ -883,31 +889,73 @@ function detectRgaaBaseline(normalizedText) {
   return null
 }
 
-function readComplianceConsistencyIssue(explicitStatus, score) {
-  if (explicitStatus === 'full' && typeof score === 'number' && Number.isFinite(score) && score < 100) {
+// RGAA 5 ("Ce qui change avec le RGAA 5", DINUM, 3 November 2026): a blocking non-conformity
+// always yields the "Non conforme" mention, whatever the rate. Applied only to statements that
+// declare RGAA 5, and ignored when the text states there is none ("aucune non-conformité bloquante").
+function declaresBlockingNonConformity(normalizedText) {
+  if (typeof normalizedText !== 'string' || detectRgaaBaseline(normalizedText) !== '5.0-ready') {
+    return false
+  }
+
+  const blockingPattern =
+    /(?:\b(aucune?|pas\s+de|sans|zero|0)\s+)?(?:non[\s-]?conformites?\s+bloquantes?|points?\s+bloquants?)/g
+  for (const match of normalizedText.matchAll(blockingPattern)) {
+    if (!match[1]) {
+      return true
+    }
+  }
+
+  return false
+}
+
+function isFiniteScore(score) {
+  return typeof score === 'number' && Number.isFinite(score)
+}
+
+function readComplianceConsistencyIssue(explicitStatus, score, normalizedText = '') {
+  if (declaresBlockingNonConformity(normalizedText) && explicitStatus && explicitStatus !== 'none') {
+    return COMPLIANCE_BLOCKING_NON_CONFORMITY_REASON
+  }
+
+  if (explicitStatus === 'full' && isFiniteScore(score) && score < 100) {
     return COMPLIANCE_INCONSISTENT_FULL_REASON
+  }
+
+  if (explicitStatus === 'partial' && isFiniteScore(score) && score < PARTIAL_COMPLIANCE_MIN_SCORE) {
+    return COMPLIANCE_INCONSISTENT_PARTIAL_REASON
   }
 
   return null
 }
 
+function resolveComplianceStatusFromScore(score) {
+  if (score >= 100) {
+    return 'full'
+  }
+  if (score < PARTIAL_COMPLIANCE_MIN_SCORE) {
+    return 'none'
+  }
+  return 'partial'
+}
+
 function resolveComplianceStatus(explicitStatus, score, normalizedText) {
-  if (explicitStatus === 'full' && typeof score === 'number' && Number.isFinite(score) && score < 100) {
-    return 'partial'
+  if (declaresBlockingNonConformity(normalizedText)) {
+    return 'none'
+  }
+
+  if (explicitStatus && explicitStatus !== 'none' && isFiniteScore(score)) {
+    // Never expose a mention stronger than the declared score allows.
+    const scoreStatus = resolveComplianceStatusFromScore(score)
+    const rank = { none: 0, partial: 1, full: 2 }
+    return rank[scoreStatus] < rank[explicitStatus] ? scoreStatus : explicitStatus
   }
 
   if (explicitStatus) {
     return explicitStatus
   }
 
-  if (typeof score === 'number') {
-    if (score >= 100) {
-      return 'full'
-    }
-    if (score <= 0) {
-      return 'none'
-    }
-    return 'partial'
+  if (isFiniteScore(score)) {
+    return resolveComplianceStatusFromScore(score)
   }
 
   if (
@@ -1204,6 +1252,7 @@ async function extractComplianceFromAccessibilityPage(accessibilityPageUrl, cont
   const metaBasedConsistencyIssue = readComplianceConsistencyIssue(
     metaBased.explicitStatus,
     metaBased.complianceScore,
+    normalizedSignalText,
   )
 
   const complianceScore = textBased.complianceScore ?? metaBased.complianceScore
@@ -1254,7 +1303,11 @@ function extractComplianceFromAiContextPayload(payload) {
   )
   const normalizedStatementText = normalizeForMatch(JSON.stringify(statement))
   const complianceStatus = resolveComplianceStatus(explicitStatus, complianceScore, normalizedStatementText)
-  const complianceConsistencyIssue = readComplianceConsistencyIssue(explicitStatus, complianceScore)
+  const complianceConsistencyIssue = readComplianceConsistencyIssue(
+    explicitStatus,
+    complianceScore,
+    normalizedStatementText,
+  )
 
   return {
     complianceStatus,

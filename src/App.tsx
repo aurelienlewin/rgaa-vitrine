@@ -234,8 +234,20 @@ publicSubmissionCategoryByNormalized.set(
 
 const officialResources = [
   {
-    label: 'Article : RGAA 5 arrive fin 2026 (État)',
+    label: 'Article : ce qui change avec le RGAA 5 (DINUM, 3 novembre 2026)',
+    url: 'https://design.numerique.gouv.fr/articles/2026-11-03-rgaa5/',
+  },
+  {
+    label: 'Article : nouvelle version du RGAA annoncée (DINUM, 2 mars 2026)',
     url: 'https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/',
+  },
+  {
+    label: 'Actualité : nouvelle version du RGAA (numerique.gouv.fr, 4 mars 2026)',
+    url: 'https://www.numerique.gouv.fr/actualites/nouvelle-version-rgaa-2026/',
+  },
+  {
+    label: 'Référentiel RGAA en vigueur (version 4.1.2)',
+    url: 'https://accessibilite.numerique.gouv.fr/',
   },
   {
     label: 'Guide du développeur RGAA',
@@ -3159,17 +3171,31 @@ function App() {
                 Point d’attention : cap RGAA 5
               </h3>
               <p className="mt-1">
-                L’article officiel du 2 mars 2026 rappelle deux priorités : préparer la transition vers RGAA 5 d’ici
-                fin 2026, et maintenir dès maintenant les efforts de conformité RGAA 4.1.2.
+                Le RGAA 4.1.2 reste le référentiel en vigueur. Selon la DINUM, le RGAA 5 sort en décembre 2026 et
+                sera officialisé par décret courant 2027. Les déclarations publiées avant sa sortie restent valables
+                18 mois, dans la limite de 3 ans après leur date de publication.
               </p>
+              <ul className="mt-2 list-disc space-y-1 pl-6">
+                <li>40 nouveaux critères, alignés sur les WCAG 2.2 et la norme EN 301 549 v4.1.1.</li>
+                <li>3 référentiels (web, mobile, bureautique) : mêmes critères, tests techniques différents.</li>
+                <li>
+                  Une non-conformité bloquante entraîne la mention « non conforme », quel que soit le taux.
+                  « Partiellement conforme » exige au moins 50 % et aucun point bloquant.
+                </li>
+                <li>Le taux de conformité moyen disparaît.</li>
+                <li>
+                  La déclaration met en avant les moyens de contact et explique les points bloquants. Pour les
+                  services publics, un téléservice la génère et l’héberge. L’Arcom contrôle et peut sanctionner.
+                </li>
+              </ul>
               <p className="mt-2 text-sm">
                 <a
-                  href="https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/"
+                  href="https://design.numerique.gouv.fr/articles/2026-11-03-rgaa5/"
                   target="_blank"
                   rel="noreferrer noopener"
                   className="font-semibold"
                 >
-                  Lire l’article « L’arrivée de RGAA 5 est annoncée » (nouvel onglet)
+                  Lire l’article « Ce qui change avec le RGAA 5 » (nouvel onglet)
                 </a>
               </p>
             </aside>

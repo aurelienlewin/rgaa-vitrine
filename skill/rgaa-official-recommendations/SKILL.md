@@ -18,7 +18,10 @@ When a task explicitly asks for WCAG 2.2 compliance or evidence, also load:
 ## Mandatory Sources
 
 Always rely on `references/official-developer-recommendations.md`, which consolidates the full recommendation sets from:
+- `https://design.numerique.gouv.fr/articles/2026-11-03-rgaa5/`
 - `https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/`
+- `https://www.numerique.gouv.fr/actualites/nouvelle-version-rgaa-2026/`
+- `https://accessibilite.numerique.gouv.fr/`
 - `https://disic.github.io/guide-developpeur/`
 - `https://disic.github.io/guide-integrateur/`
 - `https://design.numerique.gouv.fr/outils/memo-dev/`

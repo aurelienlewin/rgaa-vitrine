@@ -1,6 +1,6 @@
 # Recommandations Officielles RGAA (Developpement)
 
-Date de consolidation: 2026-03-06.
+Date de consolidation: 2026-12-15.
 
 ## Sommaire
 - 1. Sources officielles obligatoires
@@ -11,7 +11,10 @@ Date de consolidation: 2026-03-06.
 - 6. Ressources officielles composants JavaScript ARIA
 
 ## 1. Sources officielles obligatoires
+- https://design.numerique.gouv.fr/articles/2026-11-03-rgaa5/
 - https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/
+- https://www.numerique.gouv.fr/actualites/nouvelle-version-rgaa-2026/
+- https://accessibilite.numerique.gouv.fr/
 - https://disic.github.io/guide-developpeur/
 - https://disic.github.io/guide-integrateur/
 - https://design.numerique.gouv.fr/outils/memo-dev/
@@ -19,11 +22,34 @@ Date de consolidation: 2026-03-06.
 - https://www.info.gouv.fr/accessibilite/developpement/bibliotheque-de-reference-des-restitutions-des-composants-javascript-aria
 - https://www.info.gouv.fr/accessibilite/developpement/le-guide-des-composants-javascript-accessibles
 
-## 1.1 Focus RGAA 5 (article officiel du 2 mars 2026)
-- L arrivee de RGAA 5 est annoncee pour fin 2026.
-- Les equipes doivent continuer a corriger et publier la conformite RGAA 4.1.2 sans attendre.
-- Les plans produit doivent combiner dette immediate (4.1.2) et preparation progressive RGAA 5.
-- Source: https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/
+## 1.1 Focus RGAA 5
+Etat au 2026-12-15: RGAA 5 non encore publie; le RGAA 4.1.2 (106 criteres) reste le referentiel en vigueur.
+
+### Calendrier et transition
+- Sortie prevue en decembre 2026, officialisation par decret courant 2027.
+- Les declarations realisees avant la publication restent valables 18 mois (dans la limite de 3 ans a partir de leur date de publication).
+- Les travaux RGAA 4.1.2 ne doivent pas etre suspendus ni reportes: les criteres RGAA 5 precisent ou completent ceux du 4.1.2 sans les refuter.
+- Une note de version des criteres RGAA 4 vers RGAA 5 est annoncee.
+
+### Contenu (article « Ce qui change avec le RGAA 5 », 3 novembre 2026)
+- 40 nouveaux criteres pour couvrir WCAG 2.2 et EN 301 549 v4.1.1; nouveaux sujets: tchat, captcha, surcouches et parametres d accessibilite, outils d edition, visio, telephonie, identification par biometrie.
+- 3 referentiels (web, mobile, bureautique): memes criteres quand ils s appliquent, tests techniques differents; environnement de test web mis a jour.
+- Non-conformite bloquante: empeche d acceder a une information essentielle ou de terminer un processus (ex.: animation sans moyen de l arreter, bouton d envoi de formulaire inaccessible au clavier).
+- Une non-conformite bloquante impose la mention « Accessibilite : non conforme » quel que soit le taux.
+- « Partiellement conforme » est reserve aux services a au moins 50 % sans point bloquant.
+- Suppression du taux de conformite moyen.
+- La declaration met en avant les moyens de contact et explique les points bloquants en attendant leur correction; le schema pluriannuel suit un format predefini.
+- Services publics: un teleservice genere et heberge la declaration (publier le lien fourni au depot); l Arcom controle, peut mettre en demeure puis sanctionner par une amende.
+
+### Application au projet
+- Prioriser la detection et la correction des points bloquants (clavier, arret des animations, formulaires) avant le gain de score.
+- L analyse des declarations soumises applique le seuil de 50 % pour « Partiellement conforme » et, pour les declarations RGAA 5, la regle de non-conformite bloquante.
+
+Sources:
+- https://design.numerique.gouv.fr/articles/2026-11-03-rgaa5/
+- https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/
+- https://www.numerique.gouv.fr/actualites/nouvelle-version-rgaa-2026/
+- https://accessibilite.numerique.gouv.fr/
 
 ## 2. Memo dev (recommandations detaillees)
 
