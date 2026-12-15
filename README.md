@@ -190,7 +190,7 @@ Agent-oriented delivery:
 
 - public pages are rendered in the browser, so each one also has a server-rendered Markdown version: append `.md` to the URL (`/index.md` for the homepage), or request the HTML URL with `Accept: text/markdown` (content negotiation through Vercel rewrites)
 - Markdown responses start with YAML front matter (`title`, `canonical`, `language`, `updated`), carry `Link: <html URL>; rel="canonical"`, `Vary: Accept` and `X-Robots-Tag: noindex, follow`, so the HTML page stays the only indexed version
-- HTML pages announce their Markdown version with a `Link` response header and a `<link rel="alternate" type="text/markdown">` element kept in sync per route, alongside `rel="service-desc"` (`/openapi.json`) and `rel="api-catalog"`
+- HTML pages announce their Markdown version with a `Link` response header and a `<link rel="alternate" type="text/markdown">` element kept in sync per route; `rel="service-desc"` (`/openapi.json`) and `rel="api-catalog"` are sent only in the HTTP `Link` header, since they are not HTML `rel` keywords (RGAA 8.2)
 - values coming from listed sites (title, URL, category) are flattened to one line, length-limited and escaped in Markdown, and introduced as data rather than instructions
 - the Markdown accessibility statement lists contact and recourse first, from the same shared source as `/accessibilite`
 - internal linking between homepage, site map, profiles, related profiles, and domain groups

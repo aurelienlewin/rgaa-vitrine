@@ -116,5 +116,6 @@ test('découverte agents : chaque page publique annonce sa version Markdown', as
     await expect(markdownLink).toHaveAttribute('href', new RegExp(`${markdownPath.replace(/[.]/g, '\\.')}$`))
   }
 
-  await expect(page.locator('link[rel="service-desc"]')).toHaveAttribute('href', '/openapi.json')
+  // service-desc / api-catalog are announced by the HTTP Link header only: they are not HTML rel keywords (RGAA 8.2).
+  await expect(page.locator('link[rel="service-desc"], link[rel="api-catalog"]')).toHaveCount(0)
 })

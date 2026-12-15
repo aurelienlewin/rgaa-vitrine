@@ -19,7 +19,7 @@ Changelog entries are written in English; referenced UI labels remain in French 
 - Discovery links on HTML pages:
   - `Link` response headers announce the Markdown version, `llms.txt`, the OpenAPI description and the API catalog.
   - A `<link rel="alternate" type="text/markdown">` element is kept in sync per route by `applySeo`.
-  - `rel="service-desc"` and `rel="api-catalog"` links are added to the head.
+  - `rel="service-desc"` and `rel="api-catalog"` are announced only in the HTTP `Link` header: they are not HTML `rel` keywords, and an HTML validator could report them (RGAA 8.2).
   - The `noscript` fallback links to `/index.md`.
 - `robots.txt` declares `Content-Signal: search=yes, ai-input=yes`; no training preference is expressed.
 - Playwright regression test: every public route announces its Markdown version.
@@ -42,6 +42,7 @@ Changelog entries are written in English; referenced UI labels remain in French 
 - Compliance status inferred from a score alone no longer labels a score below 50 % `Partiellement conforme`. RGAA 4.1.2 and RGAA 5 reserve that mention for at least 50 %, so the status resolves to `Non conforme`. A declared `Partiellement conforme` with a score below 50 is downgraded and flagged for manual moderation.
 
 ### Accessibility
+- No regression from the agent-discovery work, checked against the previous build. CSS is identical. JavaScript is +529 bytes. `index.html` gains the Markdown `<link>` and the noscript link to `/index.md`, and the compliance meta is corrected. The axe WCAG 2.2 AA and RGAA Playwright suite passes (37 tests).
 - RGAA 5 blocking non-conformity rule: a statement that declares RGAA 5 and reports a blocking non-conformity resolves to `Non conforme` whatever its rate. A conflicting declared status is flagged for manual moderation.
 
 ### Security
